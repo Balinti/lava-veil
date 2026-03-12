@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lava Veil - Free HTML5 Game</title>
+  <meta name="description" content="Play Lava Veil - Tap to weave through molten rock asteroids and catch unpredictable powerups to boost shields.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a0a00">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lava Veil - Free HTML5 Game">
+  <meta property="og:description" content="Play Lava Veil - Tap to weave through molten rock asteroids and catch unpredictable powerups to boost shields.">
+  <meta property="og:url" content="https://balinti.github.io/lava-veil/">
+  <meta property="og:image" content="https://balinti.github.io/lava-veil/og.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lava Veil - Free HTML5 Game">
+  <meta name="twitter:description" content="Play Lava Veil - Tap to weave through molten rock asteroids and catch unpredictable powerups to boost shields.">
+  <meta name="twitter:image" content="https://balinti.github.io/lava-veil/og.png">
+
+  <link rel="canonical" href="https://balinti.github.io/lava-veil/">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0500;
+      color: #f0c060;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    #topbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.6);
+      border-bottom: 1px solid #5a1a00;
+      font-size: 13px;
+      color: #c0804a;
+      flex-shrink: 0;
+    }
+    #topbar span { font-weight: 700; color: #ffb040; }
+
+    #gameShell {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+    }
+
+    #overlay.hidden { display: none; }
+
+    .ovTitle {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ff6020;
+      text-shadow: 0 0 20px #ff4000, 0 0 40px #aa2000;
+      line-height: 1;
+    }
+    .ovSub {
+      font-size: 16px;
+      color: #ffb060;
+      text-shadow: 0 0 10px #ff8020;
+    }
+    .ovScore {
+      font-size: 52px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 20px #ff8040;
+    }
+    .ovBest {
+      font-size: 16px;
+      color: #c08040;
+    }
+    .ovBestVal { color: #ffcc60; font-weight: 700; }
+    .ovTap {
+      font-size: 18px;
+      color: #ff9040;
+      animation: pulse 1.2s ease-in-out infinite;
+      margin-top: 8px;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.95); }
+    }
+
+    .shareRow {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      pointer-events: all;
+    }
+    .shareBtn {
+      padding: 8px 18px;
+      border: 1px solid #ff6020;
+      border-radius: 6px;
+      background: rgba(255,60,0,0.15);
+      color: #ff9060;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .shareBtn:hover { background: rgba(255,60,0,0.3); }
+
+    #challengeBanner {
+      background: rgba(0,200,255,0.15);
+      border: 1px solid #00ccff;
+      border-radius: 8px;
+      color: #00eeff;
+      padding: 8px 16px;
+      font-size: 14px;
+      display: none;
+    }
+
+    #belowGame {
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+      background: #0a0300;
+      border-top: 1px solid #3a0f00;
+    }
+
+    #belowGame h2 {
+      font-size: 16px;
+      color: #ff8030;
+      margin-bottom: 8px;
+      margin-top: 16px;
+    }
+    #belowGame h2:first-child { margin-top: 0; }
+    #belowGame p, #belowGame li {
+      font-size: 13px;
+      color: #a06030;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+    #belowGame ul { padding-left: 18px; }
+    #belowGame details { margin-bottom: 8px; }
+    #belowGame summary {
+      font-size: 14px;
+      color: #c07040;
+      cursor: pointer;
+    }
+    #belowGame details p { margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <div>🌋 Lava Veil</div>
+  <div>Best: <span id="topBest">0</span> &nbsp;|&nbsp; Flip to survive</div>
+</div>
+
+<div id="gameShell">
+  <canvas id="c"></canvas>
+  <div id="overlay">
+    <div id="challengeBanner"></div>
+    <div class="ovTitle" id="ovTitle">LAVA VEIL</div>
+    <div class="ovSub" id="ovSub">Heat Flip</div>
+    <div class="ovScore" id="ovScore" style="display:none"></div>
+    <div class="ovBest" id="ovBest" style="display:none"></div>
+    <div class="ovTap" id="ovTap">Tap to Start</div>
+    <div class="shareRow" id="shareRow" style="display:none">
+      <button class="shareBtn" id="btnShare">📤 Share</button>
+      <button class="shareBtn" id="btnChallenge">🏆 Challenge</button>
+    </div>
+  </div>
+</div>
+
+<div id="belowGame">
+  <h2>How to Play</h2>
+  <p>You pilot a tiny glider through a scorching lava tunnel. The tunnel has two safe lanes: <strong>Ceiling</strong> and <strong>Floor</strong>. Lava pillars block one lane at a time — tap or press Space to instantly flip between lanes.</p>
+
+  <h2>Tips</h2>
+  <ul>
+    <li>Fly close to pillars to build HEAT and your score multiplier (up to 4.5×).</li>
+    <li>Don't let the HEAT bar fill completely — that triggers overheat and game over.</li>
+    <li>Cyan vents cool you down. Never miss them when your heat is high.</li>
+    <li>After ~45 seconds <strong>Furnace Mode</strong> activates — heat builds faster. Stay sharp!</li>
+    <li>Near-misses give bonus score ticks. Risk it for the leaderboard.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  <details>
+    <summary>What is the HEAT meter?</summary>
+    <p>The red bar at the bottom. Flying near lava pillars fills it. Reach 100% and your glider explodes. Vents and distance from pillars cool it down.</p>
+  </details>
+  <details>
+    <summary>What is Furnace Mode?</summary>
+    <p>After 45 seconds of survival the tunnel superheats. Heat builds faster and pillar patterns become more demanding. A banner appears when it activates.</p>
+  </details>
+  <details>
+    <summary>How does the score multiplier work?</summary>
+    <p>The multiplier scales with your heat level — the hotter you run, the higher your multiplier (1× to 4.5×). High heat = high risk = high reward.</p>
+  </details>
+  <details>
+    <summary>What are near-misses?</summary>
+    <p>When you pass close to a pillar without colliding, you earn bonus score ticks and the screen gives a small shake. The closer you cut it, the better.</p>
+  </details>
+  <details>
+    <summary>Does my best score save?</summary>
+    <p>Yes — your best score is stored locally in your browser and shown at the top of the page. It persists between sessions on the same device.</p>
+  </details>
+  <details>
+    <summary>Can I challenge a friend?</summary>
+    <p>On the game-over screen tap Challenge to copy a link with your score embedded. Share it — your friend will see your score to beat when they open it.</p>
+  </details>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ─── Config ───────────────────────────────────────────────────
+const LW = 420, LH = 750;
+const TOP_SAFE_Y = 120;
+const BOT_SAFE_Y = 630;
+const PLAYER_X = 90;
+const PLAYER_R = 13;
+
+const PILLAR_W = 44;
+const PILLAR_MIN_H = 90;
+const PILLAR_MAX_H = 200;
+
+const VENT_R = 22;
+const VENTS_PER_PILLARS = 4;
+
+const NEAR_MISS_DIST = 36;
+const NEAR_MISS_CD = 600;
+
+const LS_KEY = 'lvhf_best';
+const FURNACE_TIME = 45000;
+
+// ─── State ────────────────────────────────────────────────────
+let state = 'start';
+let score = 0, best = 0, mult = 1;
+let heat = 0;
+let frameId;
+let lastTime = 0, elapsed = 0;
+let furnace = false;
+let furnaceBannerTimer = 0;
+
+let playerY = BOT_SAFE_Y;
+let playerLane = 'bot'; // 'top' | 'bot'
+let playerVelY = 0;
+
+let pillars = [];
+let vents = [];
+let particles = [];
+
+let speed = 180;
+let pillarTimer = 0;
+let pillarInterval = 2200;
+let pillarCount = 0;
+let nearMissTimer = 0;
+
+let shakeX = 0, shakeY = 0, shakeMag = 0, shakeDuration = 0;
+let hue = 0;
+
+// ─── Canvas / DPR ─────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const shell = document.getElementById('gameShell');
+let dpr = 1, scale = 1, offX = 0, offY = 0;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  const rect = shell.getBoundingClientRect();
+  const sw = rect.width, sh = rect.height;
+  scale = Math.min(sw / LW, sh / LH);
+  const cw = LW * scale, ch = LH * scale;
+  offX = (sw - cw) / 2;
+  offY = (sh - ch) / 2;
+  canvas.width = sw * dpr;
+  canvas.height = sh * dpr;
+  canvas.style.width = sw + 'px';
+  canvas.style.height = sh + 'px';
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+window.addEventListener('resize', () => { resize(); if(state!=='playing') drawStatic(); });
+resize();
+
+// ─── Overlay helpers ──────────────────────────────────────────
+const overlay   = document.getElementById('overlay');
+const ovTitle   = document.getElementById('ovTitle');
+const ovSub     = document.getElementById('ovSub');
+const ovScore   = document.getElementById('ovScore');
+const ovBest    = document.getElementById('ovBest');
+const ovTap     = document.getElementById('ovTap');
+const shareRow  = document.getElementById('shareRow');
+const topBest   = document.getElementById('topBest');
+const challengeBanner = document.getElementById('challengeBanner');
+
+function showStart() {
+  overlay.classList.remove('hidden');
+  ovTitle.textContent = 'LAVA VEIL';
+  ovTitle.style.display = '';
+  ovSub.textContent = 'Heat Flip';
+  ovSub.style.display = '';
+  ovScore.style.display = 'none';
+  ovBest.style.display = 'none';
+  ovTap.textContent = 'Tap to Start';
+  shareRow.style.display = 'none';
+
+  // challenge URL
+  const params = new URLSearchParams(window.location.search);
+  const chal = parseInt(params.get('challenge') || '0');
+  if (chal > 0) {
+    challengeBanner.textContent = `🏆 Beat ${chal} to win the challenge!`;
+    challengeBanner.style.display = 'block';
+  }
+}
+
+function showGameOver() {
+  overlay.classList.remove('hidden');
+  ovTitle.textContent = 'GAME OVER';
+  ovTitle.style.display = '';
+  ovSub.style.display = 'none';
+  ovScore.textContent = Math.floor(score);
+  ovScore.style.display = '';
+  ovBest.innerHTML = `Best: <span class="ovBestVal">${best}</span>`;
+  ovBest.style.display = '';
+  ovTap.textContent = 'Tap to Retry';
+  shareRow.style.display = 'flex';
+}
+
+function hideOverlay() {
+  overlay.classList.add('hidden');
+}
+
+// ─── Best score ───────────────────────────────────────────────
+function loadBest() {
+  best = parseInt(localStorage.getItem(LS_KEY) || '0');
+  topBest.textContent = best;
+}
+function saveBest() {
+  if (score > best) {
+    best = Math.floor(score);
+    localStorage.setItem(LS_KEY, best);
+    topBest.textContent = best;
+  }
+}
+loadBest();
+
+// ─── Input ────────────────────────────────────────────────────
+function onInput() {
+  if (state === 'start') startGame();
+  else if (state === 'playing') flip();
+  else if (state === 'gameover') startGame();
+}
+
+canvas.addEventListener('pointerdown', onInput);
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); onInput(); }
+});
+
+// ─── Share / Challenge ────────────────────────────────────────
+document.getElementById('btnShare').addEventListener('click', e => {
+  e.stopPropagation();
+  const text = `I scored ${Math.floor(score)} in Lava Veil! Can you beat me? https://balinti.github.io/lava-veil/`;
+  if (navigator.share) {
+    navigator.share({ title: 'Lava Veil', text });
+  } else {
+    navigator.clipboard.writeText(text).catch(()=>{});
+  }
+});
+
+document.getElementById('btnChallenge').addEventListener('click', e => {
+  e.stopPropagation();
+  const url = `https://balinti.github.io/lava-veil/?challenge=${Math.floor(score)}`;
+  if (navigator.share) {
+    navigator.share({ title: 'Lava Veil Challenge', url });
+  } else {
+    navigator.clipboard.writeText(url).catch(()=>{});
+  }
+});
+
+// ─── Game init ────────────────────────────────────────────────
+function startGame() {
+  state = 'playing';
+  score = 0;
+  heat = 0;
+  mult = 1;
+  elapsed = 0;
+  furnace = false;
+  furnaceBannerTimer = 0;
+  speed = 180;
+  pillarTimer = 0;
+  pillarInterval = 2200;
+  pillarCount = 0;
+  nearMissTimer = 0;
+  shakeMag = 0;
+  hue = 0;
+
+  playerLane = 'bot';
+  playerY = BOT_SAFE_Y;
+  playerVelY = 0;
+
+  pillars = [];
+  vents = [];
+  particles = [];
+
+  hideOverlay();
+  lastTime = performance.now();
+  cancelAnimationFrame(frameId);
+  frameId = requestAnimationFrame(loop);
+}
+
+function flip() {
+  playerLane = playerLane === 'bot' ? 'top' : 'bot';
+  shake(2, 80);
+  spawnParticles(PLAYER_X, playerY, 6, '#ff8040', 2);
+}
+
+// ─── Shake ────────────────────────────────────────────────────
+function shake(mag, dur) {
+  if (mag > shakeMag) { shakeMag = mag; shakeDuration = dur; }
+}
+
+// ─── Particles ────────────────────────────────────────────────
+function spawnParticles(x, y, n, color, speed2, vx0=0) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = Math.random() * speed2 + speed2 * 0.3;
+    particles.push({
+      x, y,
+      vx: Math.cos(a)*s + vx0,
+      vy: Math.sin(a)*s,
+      life: 1,
+      decay: 0.025 + Math.random()*0.04,
+      r: 2 + Math.random()*3,
+      color
+    });
+  }
+}
+
+function spawnDeath(x, y) {
+  for (let i = 0; i < 80; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 30 + Math.random() * 220;
+    const col = `hsl(${Math.random()*40+10},100%,${50+Math.random()*30}%)`;
+    particles.push({
+      x, y,
+      vx: Math.cos(a)*s,
+      vy: Math.sin(a)*s,
+      life: 1,
+      decay: 0.012 + Math.random()*0.02,
+      r: 2 + Math.random()*6,
+      color: col
+    });
+  }
+}
+
+function spawnVentBurst(x, y) {
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 20 + Math.random() * 120;
+    particles.push({
+      x, y,
+      vx: Math.cos(a)*s,
+      vy: Math.sin(a)*s,
+      life: 1,
+      decay: 0.018 + Math.random()*0.03,
+      r: 2 + Math.random()*4,
+      color: `hsl(${180+Math.random()*40},100%,${60+Math.random()*30}%)`
+    });
+  }
+}
+
+// ─── Spawn pillars / vents ────────────────────────────────────
+function spawnPillar() {
+  // which lane blocked
+  const lane = Math.random() < 0.5 ? 'top' : 'bot';
+  const h = PILLAR_MIN_H + Math.random() * (PILLAR_MAX_H - PILLAR_MIN_H);
+  const p = { x: LW + PILLAR_W, lane, h };
+  pillars.push(p);
+  pillarCount++;
+
+  // double pillar after 10s
+  if (elapsed > 10000 && Math.random() < Math.min(0.35, (elapsed - 10000) / 80000)) {
+    const gap = 90 + Math.random() * 60;
+    const lane2 = lane === 'top' ? 'bot' : 'top';
+    const h2 = PILLAR_MIN_H + Math.random() * (PILLAR_MAX_H - PILLAR_MIN_H) * 0.6;
+    pillars.push({ x: LW + PILLAR_W + gap, lane: lane2, h: h2 });
+  }
+
+  // vent every VENTS_PER_PILLARS pillars, alternating lane
+  if (pillarCount % VENTS_PER_PILLARS === 0) {
+    const vLane = (Math.floor(pillarCount / VENTS_PER_PILLARS) % 2 === 0) ? 'top' : 'bot';
+    const vy2 = vLane === 'top' ? TOP_SAFE_Y : BOT_SAFE_Y;
+    vents.push({ x: LW + PILLAR_W + 120, y: vy2, hit: false });
+  }
+}
+
+// ─── Collision helpers ────────────────────────────────────────
+function pillarRect(p) {
+  // pillar blocks from top/bottom wall into tunnel
+  if (p.lane === 'top') {
+    return { x: p.x - PILLAR_W/2, y: 0, w: PILLAR_W, h: p.h };
+  } else {
+    return { x: p.x - PILLAR_W/2, y: LH - p.h, w: PILLAR_W, h: p.h };
+  }
+}
+
+function circleRect(cx, cy, cr, rx, ry, rw, rh) {
+  const nx = Math.max(rx, Math.min(cx, rx+rw));
+  const ny = Math.max(ry, Math.min(cy, ry+rh));
+  const dx = cx - nx, dy = cy - ny;
+  return dx*dx + dy*dy < cr*cr;
+}
+
+function circleDist(cx, cy, cr, rx, ry, rw, rh) {
+  const nx = Math.max(rx, Math.min(cx, rx+rw));
+  const ny = Math.max(ry, Math.min(cy, ry+rh));
+  const dx = cx - nx, dy = cy - ny;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+// ─── Main loop ────────────────────────────────────────────────
+function loop(ts) {
+  const dt = Math.min(ts - lastTime, 50) / 1000;
+  lastTime = ts;
+  elapsed += dt * 1000;
+  nearMissTimer = Math.max(0, nearMissTimer - dt * 1000);
+
+  update(dt);
+  draw();
+
+  if (state === 'playing') frameId = requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  hue = (hue + dt * 15) % 360;
+
+  // furnace mode
+  if (!furnace && elapsed >= FURNACE_TIME) {
+    furnace = true;
+    furnaceBannerTimer = 3000;
+    shake(3, 200);
+  }
+  if (furnaceBannerTimer > 0) furnaceBannerTimer -= dt * 1000;
+
+  // difficulty
+  speed = Math.min(420, 180 + elapsed / 1000 * 12 + heat * 40);
+  pillarInterval = Math.max(900, 2200 - elapsed / 1000 * 22);
+
+  // spawn pillars
+  pillarTimer -= dt * 1000;
+  if (pillarTimer <= 0) {
+    pillarTimer = pillarInterval;
+    spawnPillar();
+  }
+
+  // player snap
+  const targetY = playerLane === 'top' ? TOP_SAFE_Y : BOT_SAFE_Y;
+  playerY += (targetY - playerY) * Math.min(1, dt * 22);
+
+  // move pillars + vents
+  pillars.forEach(p => p.x -= speed * dt);
+  vents.forEach(v => v.x -= speed * dt);
+
+  pillars = pillars.filter(p => p.x > -PILLAR_W);
+  vents = vents.filter(v => v.x > -VENT_R * 2);
+
+  // heat calculation
+  let minDist = Infinity;
+  let collided = false;
+  let nearMiss = false;
+
+  for (const p of pillars) {
+    const r = pillarRect(p);
+    if (circleRect(PLAYER_X, playerY, PLAYER_R, r.x, r.y, r.w, r.h)) {
+      collided = true;
+      break;
+    }
+    const d = circleDist(PLAYER_X, playerY, PLAYER_R, r.x, r.y, r.w, r.h);
+    if (d < minDist) minDist = d;
+    if (d < NEAR_MISS_DIST && d > 0) nearMiss = true;
+  }
+
+  if (collided) {
+    triggerDeath();
+    return;
+  }
+
+  // heat from proximity
+  const heatRate = furnace ? 1.5 : 1.0;
+  if (minDist < 80) {
+    heat += (1 - minDist / 80) * 0.4 * heatRate * dt;
+  }
+  // heat from speed component
+  heat += (speed / 420) * 0.04 * heatRate * dt;
+  // passive cooling
+  heat -= 0.06 * dt;
+  heat = Math.max(0, Math.min(1, heat));
+
+  if (heat >= 1) {
+    triggerDeath();
+    return;
+  }
+
+  // multiplier from heat
+  mult = 1 + heat * 3.5;
+
+  // near miss score + shake
+  if (nearMiss && nearMissTimer <= 0) {
+    score += mult * 8;
+    shake(1.5, 60);
+    nearMissTimer = NEAR_MISS_CD;
+    spawnParticles(PLAYER_X, playerY, 4, '#ffff80', 60);
+  }
+
+  // vent collision
+  for (const v of vents) {
+    if (!v.hit) {
+      const dx = PLAYER_X - v.x, dy = playerY - v.y;
+      if (dx*dx + dy*dy < (PLAYER_R + VENT_R) * (PLAYER_R + VENT_R)) {
+        v.hit = true;
+        heat = Math.max(0, heat - 0.45);
+        score += 50 * mult;
+        shake(1, 80);
+        spawnVentBurst(v.x, v.y);
+      }
+    }
+  }
+
+  // base score
+  score += speed * dt * mult * 0.18;
+
+  // shake decay
+  if (shakeDuration > 0) {
+    shakeDuration -= dt * 1000;
+    shakeX = (Math.random()-0.5) * shakeMag * 2;
+    shakeY = (Math.random()-0.5) * shakeMag * 2;
+    if (shakeDuration <= 0) { shakeX = 0; shakeY = 0; shakeMag = 0; }
+  }
+
+  // player heat sparks
+  if (heat > 0.1 && Math.random() < heat * 0.6) {
+    spawnParticles(PLAYER_X + (Math.random()-0.5)*PLAYER_R, playerY + (Math.random()-0.5)*PLAYER_R,
+      1, `hsl(${20+heat*30},100%,${50+heat*30}%)`, 30, -speed*0.3);
+  }
+
+  // pillar embers
+  for (const p of pillars) {
+    if (p.x < LW && p.x > 0 && Math.random() < 0.15) {
+      const r2 = pillarRect(p);
+      const ex = r2.x + Math.random()*PILLAR_W;
+      const ey = p.lane === 'top' ? r2.h : LH - r2.h;
+      spawnParticles(ex, ey, 1, `hsl(${15+Math.random()*25},100%,${40+Math.random()*40}%)`, 20, 0);
+    }
+  }
+
+  // update particles
+  for (const p2 of particles) {
+    p2.x += p2.vx * dt;
+    p2.y += p2.vy * dt;
+    p2.vy += 60 * dt;
+    p2.life -= p2.decay;
+  }
+  particles = particles.filter(p2 => p2.life > 0);
+}
+
+function triggerDeath() {
+  state = 'gameover';
+  saveBest();
+  spawnDeath(PLAYER_X, playerY);
+  shake(14, 600);
+  // do one more draw for the explosion, then show overlay after brief delay
+  draw();
+  setTimeout(() => {
+    drawStatic();
+    showGameOver();
+  }, 400);
+}
+
+// ─── Draw ─────────────────────────────────────────────────────
+function draw() {
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sw = canvas.width / dpr, sh = canvas.height / dpr;
+
+  // background
+  ctx.fillStyle = '#0d0500';
+  ctx.fillRect(0, 0, sw, sh);
+
+  // apply shake + scale+offset
+  ctx.translate(offX + shakeX * scale, offY + shakeY * scale);
+  ctx.scale(scale, scale);
+
+  drawScene();
+
+  ctx.restore();
+}
+
+function drawStatic() {
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sw = canvas.width / dpr, sh = canvas.height / dpr;
+  ctx.fillStyle = '#0d0500';
+  ctx.fillRect(0, 0, sw, sh);
+  ctx.translate(offX, offY);
+  ctx.scale(scale, scale);
+  drawScene();
+  ctx.restore();
+}
+
+function drawScene() {
+  // tunnel walls gradient
+  const wallH = 70;
+
+  // top wall (lava)
+  const gtop = ctx.createLinearGradient(0, 0, 0, wallH);
+  gtop.addColorStop(0, `hsl(${hue % 40 + 0},100%,20%)`);
+  gtop.addColorStop(1, `hsl(${hue % 40 + 10},100%,8%)`);
+  ctx.fillStyle = gtop;
+  ctx.fillRect(0, 0, LW, wallH);
+
+  // bottom wall
+  const gbot = ctx.createLinearGradient(0, LH - wallH, 0, LH);
+  gbot.addColorStop(0, `hsl(${hue % 40 + 10},100%,8%)`);
+  gbot.addColorStop(1, `hsl(${hue % 40},100%,20%)`);
+  ctx.fillStyle = gbot;
+  ctx.fillRect(0, LH - wallH, LW, wallH);
+
+  // lava glow lines
+  ctx.save();
+  ctx.globalAlpha = 0.3 + Math.sin(Date.now()/300)*0.1;
+  for (let i = 0; i < 3; i++) {
+    const yTop = wallH - 4 + i * 2;
+    const yBot = LH - wallH + 2 + i * 2;
+    ctx.strokeStyle = `hsl(${30 + i * 10},100%,${50 + i * 10}%)`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(LW, yTop); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, yBot); ctx.lineTo(LW, yBot); ctx.stroke();
+  }
+  ctx.restore();
+
+  // pillars
+  for (const p of pillars) {
+    const r = pillarRect(p);
+    // main body
+    const gp = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+    gp.addColorStop(0, '#3a0800');
+    gp.addColorStop(0.5, '#6a1500');
+    gp.addColorStop(1, '#3a0800');
+    ctx.fillStyle = gp;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+
+    // lava rim
+    ctx.save();
+    ctx.shadowColor = '#ff4000';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = `hsl(${20 + Math.sin(Date.now()/200)*10},100%,50%)`;
+    const rimH = 6;
+    if (p.lane === 'top') {
+      ctx.fillRect(r.x, r.y + r.h - rimH, r.w, rimH);
+    } else {
+      ctx.fillRect(r.x, r.y, r.w, rimH);
+    }
+    ctx.restore();
+  }
+
+  // vents
+  for (const v of vents) {
+    if (v.hit) continue;
+    ctx.save();
+    ctx.shadowColor = '#00ddff';
+    ctx.shadowBlur = 20;
+    const t = Date.now() / 600;
+    for (let i = 2; i >= 0; i--) {
+      ctx.globalAlpha = (0.3 + i * 0.2) * (0.7 + Math.sin(t + i) * 0.3);
+      ctx.strokeStyle = `hsl(${185 + i * 10},100%,${60 + i * 10}%)`;
+      ctx.lineWidth = 3 - i;
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, VENT_R + i * 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // center dot
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#00ffff';
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // particles
+  for (const p2 of particles) {
+    ctx.save();
+    ctx.globalAlpha = p2.life;
+    ctx.fillStyle = p2.color;
+    ctx.shadowColor = p2.color;
+    ctx.shadowBlur = p2.r * 2;
+    ctx.beginPath();
+    ctx.arc(p2.x, p2.y, p2.r * p2.life, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // player
+  if (state !== 'gameover' || particles.length > 60) {
+    ctx.save();
+    const pg = ctx.createRadialGradient(PLAYER_X, playerY, 0, PLAYER_X, playerY, PLAYER_R);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(0.3, `hsl(${50 - heat * 40},100%,${70 - heat * 20}%)`);
+    pg.addColorStop(1, `hsl(${30 - heat * 20},80%,${40 - heat * 20}%)`);
+    ctx.fillStyle = pg;
+    ctx.shadowColor = `hsl(${50 - heat*40},100%,70%)`;
+    ctx.shadowBlur = 16 + heat * 20;
+
+    // glider body
+    ctx.beginPath();
+    const facing = playerLane === 'bot' ? 1 : -1;
+    ctx.moveTo(PLAYER_X + PLAYER_R * 1.4, playerY);
+    ctx.lineTo(PLAYER_X - PLAYER_R, playerY - PLAYER_R * 0.7 * facing);
+    ctx.lineTo(PLAYER_X - PLAYER_R * 0.4, playerY);
+    ctx.lineTo(PLAYER_X - PLAYER_R, playerY + PLAYER_R * 0.7 * facing);
+    ctx.closePath();
+    ctx.fill();
+
+    // wing
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = `hsl(${200 - heat*160},80%,60%)`;
+    ctx.beginPath();
+    ctx.moveTo(PLAYER_X - PLAYER_R * 0.2, playerY);
+    ctx.lineTo(PLAYER_X - PLAYER_R, playerY + PLAYER_R * 1.5 * facing);
+    ctx.lineTo(PLAYER_X + PLAYER_R * 0.4, playerY + PLAYER_R * 0.6 * facing);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // UI
+  drawHUD();
+}
+
+function drawHUD() {
+  // score
+  ctx.save();
+  ctx.font = 'bold 28px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = '#ff6020';
+  ctx.shadowBlur = 8;
+  ctx.textAlign = 'right';
+  ctx.fillText(Math.floor(score), LW - 14, 50);
+
+  // multiplier
+  ctx.font = 'bold 16px "Segoe UI", sans-serif';
+  ctx.fillStyle = `hsl(${50 - heat*40},100%,70%)`;
+  ctx.fillText(`×${mult.toFixed(1)}`, LW - 14, 72);
+
+  // heat bar
+  const bw = LW * 0.55, bh = 12, bx = (LW - bw) / 2, by = LH - 36;
+  // bg
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 6) : ctx.fillRect(bx, by, bw, bh);
+  ctx.fill();
+
+  // fill
+  const heatColor = `hsl(${30 - heat*30},100%,${40 + heat*20}%)`;
+  ctx.shadowColor = heatColor;
+  ctx.shadowBlur = heat > 0.7 ? 12 : 4;
+  ctx.fillStyle = heatColor;
+  const fw = bw * heat;
+  if (fw > 0) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, fw, bh, 6);
+    else ctx.rect(bx, by, fw, bh);
+    ctx.fill();
+  }
+
+  // heat label
+  ctx.font = '11px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = heat > 0.7 ? '#ff4040' : '#a06030';
+  ctx.shadowBlur = 0;
+  ctx.fillText('HEAT', LW/2, by - 4);
+
+  // furnace banner
+  if (furnaceBannerTimer > 0) {
+    ctx.globalAlpha = Math.min(1, furnaceBannerTimer / 500);
+    ctx.font = 'bold 22px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#ff3000';
+    ctx.shadowColor = '#ff6000';
+    ctx.shadowBlur = 20;
+    ctx.textAlign = 'center';
+    ctx.fillText('🔥 FURNACE MODE', LW/2, LH/2 - 20);
+    ctx.globalAlpha = 1;
+  } else if (furnace) {
+    ctx.font = 'bold 11px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#ff4020';
+    ctx.shadowBlur = 4;
+    ctx.textAlign = 'left';
+    ctx.fillText('FURNACE', 12, LH - 28);
+  }
+
+  ctx.restore();
+}
+
+// ─── Start ────────────────────────────────────────────────────
+showStart();
+drawStatic();
+
+})();
+</script>
+</body>
+</html>
